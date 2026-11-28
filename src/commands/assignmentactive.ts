@@ -13,7 +13,7 @@ export default {
   ) => {
     try {
       // อัปเดตการเรียกใช้ฟังก์ชัน
-      const text = await formatAssignmentsActive();
+      const text = await formatAssignmentsActive(interaction.guildId ?? undefined);
       
       const updatedText = text + `\n*(Last updated: <t:${Math.floor(Date.now() / 1000)}:R>)*`;
 

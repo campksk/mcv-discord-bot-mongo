@@ -73,3 +73,22 @@ export const AssignmentDashboardModel = mongoose.model<IAssignmentDashboard>(
   'AssignmentDashboard',
   assignmentDashboardSchema
 )
+
+// ── MutedCourse ───────────────────────────────────────────────────────────────
+// วิชาที่แต่ละเซิร์ฟเวอร์ไม่ต้องการให้แจ้งเตือน
+export interface IMutedCourse extends Document {
+  guildID: string
+  mcvID: number
+}
+
+const mutedCourseSchema = new Schema<IMutedCourse>({
+  guildID: { type: String, required: true },
+  mcvID: { type: Number, required: true },
+})
+
+mutedCourseSchema.index({ guildID: 1, mcvID: 1 }, { unique: true })
+
+export const MutedCourseModel = mongoose.model<IMutedCourse>(
+  'MutedCourse',
+  mutedCourseSchema
+)

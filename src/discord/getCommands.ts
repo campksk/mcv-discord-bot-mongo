@@ -18,5 +18,6 @@ export function toDiscordCommandBody(commands: DiscordCommandHandler) {
   return Object.entries(commands).map(([key, value]) => ({
     name: key,
     description: value.description,
+    ...(value.options ? { options: value.options } : {}),
   }))
 }

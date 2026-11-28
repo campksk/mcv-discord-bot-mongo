@@ -23,6 +23,15 @@ export const intervalId: MutableWrapper<NodeJS.Timeout | undefined> =
 let commands: DiscordCommandHandler
 
 client.on('interactionCreate', async (interaction: Interaction) => {
+  if (interaction.isAutocomplete()) {
+    try {
+      await commands[interaction.commandName]?.autocomplete?.(interaction)
+    } catch (e) {
+      console.error('autocomplete error', e)
+    }
+    return
+  }
+
   if (!interaction.isChatInputCommand() || interaction.guildId == null) return
 
   try {

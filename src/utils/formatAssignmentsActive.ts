@@ -1,12 +1,25 @@
 import db from '../database/database';
-import { getActiveAssignments } from '../scraper/getActiveAssignments';
+import { ActiveAssignment, getActiveAssignments } from '../scraper/getActiveAssignments';
 
-export async function formatAssignmentsActive(): Promise<string> {
+/** ดึงงาน active ทั้งหมดจาก MCV (เรียกครั้งเดียวแล้วนำไป format ให้หลายเซิร์ฟเวอร์ได้) */
+export async function fetchAllActiveAssignments(): Promise<ActiveAssignment[]> {
     const courses = await db.getAllCourses();
     const coursesCache: Record<string, string> = {};
     courses.forEach(c => { coursesCache[c.mcvID] = c.title; });
+    return getActiveAssignments(coursesCache);
+}
 
-    const assignments = await getActiveAssignments(coursesCache);
+/**
+ * @param guildID  ถ้าระบุ จะตัดวิชาที่เซิร์ฟเวอร์นี้ mute ไว้ออก
+ * @param allAssignments  ผลจาก fetchAllActiveAssignments() ถ้ามีอยู่แล้ว (ไม่ต้อง fetch ซ้ำ)
+ */
+export async function formatAssignmentsActive(
+    guildID?: string,
+    allAssignments?: ActiveAssignment[]
+): Promise<string> {
+    const all = allAssignments ?? await fetchAllActiveAssignments();
+    const muted = guildID ? await db.getMutedCourseIDs(guildID) : new Set<number>();
+    const assignments = all.filter(a => !muted.has(Number(a.courseCid)));
 
     if (assignments.length === 0) {
         return '🎉 No pending assignments! (Based on Active Panel)';

@@ -1,29 +1,36 @@
 import { ChannelType, DiscordAPIError, NewsChannel, TextChannel } from 'discord.js'
 import db from '../database/database'
-import { updateAll } from '../scraper/updateAll'
+import { buildMessages, updateAll, UpdateResult } from '../scraper/updateAll'
 import { adminDM, client } from '../server'
 import retryOnRateLimit from './retryOnRateLimit'
 
 /**
  * Update assignments and send messages to all notification channels.
- * Returns true  → no new assignments
+ * Returns true  → nothing was sent (no new assignments, or all muted)
  * Returns false → new assignments were found & sent
  * Returns undefined → an error occurred
  */
 export default async function updateHandler(): Promise<boolean | undefined> {
-  let messages: string[] = []
+  let result: UpdateResult
   try {
-    messages = await updateAll()
+    result = await updateAll()
   } catch (e) {
     console.trace(e)
     return undefined
   }
 
-  if (messages.length === 0) return true
+  if (result.mcvIdToNewAssignments.size === 0) return true
 
   const channels = await db.getAllChannels()
-  for (const message of messages) {
-    for (const notificationChannel of channels) {
+  let sentAny = false
+  for (const notificationChannel of channels) {
+    // กรองวิชาที่เซิร์ฟเวอร์นี้ mute ไว้ — แต่ละเซิร์ฟเวอร์ได้ข้อความไม่เหมือนกัน
+    const muted = await db.getMutedCourseIDs(notificationChannel.guildID)
+    const messages = buildMessages(result, muted)
+    if (messages.length === 0) continue
+    sentAny = true
+
+    for (const message of messages) {
       try {
         const discordChannel = (await client.channels.fetch(
           notificationChannel.channelID
@@ -45,5 +52,5 @@ export default async function updateHandler(): Promise<boolean | undefined> {
       }
     }
   }
-  return false
+  return !sentAny
 }

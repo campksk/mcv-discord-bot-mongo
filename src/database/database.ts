@@ -2,6 +2,7 @@ import {
   CourseModel,
   AssignmentModel,
   NotificationChannelModel,
+  MutedCourseModel,
 } from './models'
 import { assignmentsCache, coursesCache } from './cache'
 
@@ -94,6 +95,28 @@ namespace db {
 
   export async function saveChannel(channel: NotificationChannel): Promise<void> {
     await NotificationChannelModel.create(channel)
+  }
+
+  /** mcvID ของวิชาที่เซิร์ฟเวอร์นี้ปิดการแจ้งเตือนไว้ */
+  export async function getMutedCourseIDs(guildID: string): Promise<Set<number>> {
+    const docs = await MutedCourseModel.find({ guildID }).lean()
+    return new Set(docs.map((d) => d.mcvID))
+  }
+
+  /** @returns true ถ้าเพิ่งถูก mute, false ถ้า mute อยู่แล้ว */
+  export async function muteCourse(guildID: string, mcvID: number): Promise<boolean> {
+    const result = await MutedCourseModel.updateOne(
+      { guildID, mcvID },
+      { $setOnInsert: { guildID, mcvID } },
+      { upsert: true }
+    )
+    return result.upsertedCount > 0
+  }
+
+  /** @returns true ถ้ามีการ unmute จริง, false ถ้าวิชานี้ไม่ได้ถูก mute */
+  export async function unmuteCourse(guildID: string, mcvID: number): Promise<boolean> {
+    const result = await MutedCourseModel.deleteOne({ guildID, mcvID })
+    return result.deletedCount > 0
   }
 
   export async function unsetChannelOfGuild(guildID: string): Promise<void> {

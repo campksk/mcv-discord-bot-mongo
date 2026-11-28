@@ -1,5 +1,6 @@
 import {
   ApplicationCommandOptionType,
+  PermissionFlagsBits,
   AutocompleteInteraction,
   CacheType,
   ChatInputCommandInteraction,
@@ -11,6 +12,7 @@ import { refreshDashboardOfGuild } from '../utils/refreshAssignmentsActive'
 export default {
   name: 'unmutecourse',
   description: 'Resume notifications for a course you previously muted',
+  requiredPermissions: PermissionFlagsBits.ManageGuild,
   options: [
     {
       type: ApplicationCommandOptionType.String,

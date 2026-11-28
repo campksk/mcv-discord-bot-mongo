@@ -14,6 +14,8 @@ export const hasEncounteredError: MutableWrapper<boolean> = new MutableWrapper(f
 
 export const client = new Client({
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+  // ชื่อวิชา/งานมาจาก MCV (ผู้สอนตั้งเอง) ห้ามให้ @everyone / @role / @user ในนั้น ping จริง
+  allowedMentions: { parse: [] },
 })
 
 export let adminDM: DMChannel
@@ -40,6 +42,18 @@ client.on('interactionCreate', async (interaction: Interaction) => {
       commands[interaction.commandName as keyof DiscordCommandHandler]
 
     if (command != undefined) {
+      // Discord ซ่อนคำสั่งจากคนไม่มีสิทธิ์อยู่แล้ว แต่แอดมินเซิร์ฟเวอร์ปรับสิทธิ์ได้
+      // จึงตรวจซ้ำฝั่งบอทเสมอ
+      if (
+        command.requiredPermissions !== undefined &&
+        !interaction.memberPermissions?.has(command.requiredPermissions)
+      ) {
+        await interaction.reply({
+          content: '⛔ You need the **Manage Server** permission to use this command.',
+          ephemeral: true,
+        })
+        return
+      }
       await interaction.reply({ content: 'working on it...', ephemeral: true })
       const calledChannel: NotificationChannel = {
         guildID: interaction.guildId,

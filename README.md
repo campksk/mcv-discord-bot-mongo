@@ -6,7 +6,7 @@ A Discord bot designed for students using **MyCourseVille (MCV)**. It automatica
 
 - 🔔 **Automated Notifications**: Automatically fetches and announces newly posted assignments to your designated Discord channels.
 - 📊 **Live Assignment Dashboard**: Generates an interactive, auto-updating message (`/assignmentactive`) that lists all pending assignments grouped by course, complete with clickable links and dynamic Discord countdown timers.
-- 🔕 **Per-server Course Muting**: Use `/mutecourse`, `/unmutecourse` and `/listmutedcourses` to hide courses you don't want notifications (or dashboard entries) for — each server has its own list.
+- 🔕 **Per-server Course Muting**: Use `/mutecourse`, `/unmutecourse` and `/listmutedcourses` to hide courses you don't want notifications (or dashboard entries) for — each server has its own list. `/mutecourse` and `/unmutecourse` require the **Manage Server** permission.
 - 🗄️ **MongoDB Integration**: Efficiently stores course details, previous assignments, and notification settings using MongoDB.
 - ⚙️ **Slash Commands**: Easy-to-use Discord slash commands for seamless server management.
 

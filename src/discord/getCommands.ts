@@ -19,5 +19,8 @@ export function toDiscordCommandBody(commands: DiscordCommandHandler) {
     name: key,
     description: value.description,
     ...(value.options ? { options: value.options } : {}),
+    ...(value.requiredPermissions !== undefined
+      ? { default_member_permissions: value.requiredPermissions.toString() }
+      : {}),
   }))
 }

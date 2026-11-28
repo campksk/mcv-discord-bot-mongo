@@ -1,5 +1,6 @@
 import {
   ApplicationCommandOptionType,
+  PermissionFlagsBits,
   AutocompleteInteraction,
   CacheType,
   ChatInputCommandInteraction,
@@ -11,6 +12,7 @@ import { refreshDashboardOfGuild } from '../utils/refreshAssignmentsActive'
 export default {
   name: 'mutecourse',
   description: 'Stop notifications (and dashboard entries) for a course in this server',
+  requiredPermissions: PermissionFlagsBits.ManageGuild,
   options: [
     {
       type: ApplicationCommandOptionType.String,

@@ -6,7 +6,7 @@ import {
 } from 'discord.js'
 import db, { NotificationChannel } from '../database/database'
 import { courseAutocomplete } from '../utils/courseAutocomplete'
-import { refreshAssignmentsActive } from '../utils/refreshAssignmentsActive'
+import { refreshDashboardOfGuild } from '../utils/refreshAssignmentsActive'
 
 export default {
   name: 'mutecourse',
@@ -42,7 +42,7 @@ export default {
     await interaction.editReply(
       `🔕 Muted **${course.title}** (${course.year}/${course.semester}).\nTo undo: /unmutecourse`
     )
-    // อัปเดต dashboard ให้ตัดวิชานี้ออกทันที
-    refreshAssignmentsActive().catch(console.error)
+    // อัปเดต dashboard ของเซิร์ฟเวอร์นี้ทันที (ใช้ข้อมูลที่ดึงไว้ ไม่ยิง MCV เพิ่ม)
+    refreshDashboardOfGuild(calledChannel.guildID).catch(console.error)
   },
 }

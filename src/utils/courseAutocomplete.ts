@@ -18,7 +18,10 @@ export async function courseAutocomplete(
   interaction: AutocompleteInteraction<CacheType>,
   mode: 'muted' | 'unmuted'
 ): Promise<void> {
-  if (interaction.guildId == null) return
+  if (interaction.guildId == null) {
+    await interaction.respond([])
+    return
+  }
   const query = interaction.options.getFocused().toLowerCase().trim()
 
   const [courses, mutedIDs] = await Promise.all([

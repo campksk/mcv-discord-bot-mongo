@@ -6,7 +6,7 @@ import {
 } from 'discord.js'
 import db, { NotificationChannel } from '../database/database'
 import { courseAutocomplete } from '../utils/courseAutocomplete'
-import { refreshAssignmentsActive } from '../utils/refreshAssignmentsActive'
+import { refreshDashboardOfGuild } from '../utils/refreshAssignmentsActive'
 
 export default {
   name: 'unmutecourse',
@@ -37,6 +37,6 @@ export default {
       return
     }
     await interaction.editReply(`🔔 Resumed notifications for **${course?.title ?? mcvID}**.`)
-    refreshAssignmentsActive().catch(console.error)
+    refreshDashboardOfGuild(calledChannel.guildID).catch(console.error)
   },
 }
